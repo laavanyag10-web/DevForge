@@ -40,6 +40,7 @@ WORKDIR /app
 
 COPY --from=builder /install /app/deps
 COPY --chown=devforge:devforge app /app/app
+RUN chown -R devforge:devforge /app
 
 USER devforge
 EXPOSE 8000
