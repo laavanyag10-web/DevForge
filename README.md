@@ -21,6 +21,13 @@
 
 ---
 
+## 🌐 Live Deployment
+
+- **Dashboard (Vercel):** https://dev-forge-theta.vercel.app
+- **Control Plane API (Render):** https://devforge-control-plane.onrender.com (Swagger Docs: `/docs`, Health: `/health`)
+
+---
+
 ## 📖 Executive Summary
 
 Modern AI-assisted code editors accelerate coding speed but lack architectural and operational context. Developers inadvertently create **architectural drift**, violate distributed system boundaries, generate unbudgeted cloud infrastructure, and push fragile "happy-path" code that fails under production scale.
