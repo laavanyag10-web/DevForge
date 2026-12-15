@@ -35,7 +35,7 @@ Documentation = "https://github.com/hash066/Forge/blob/main/kubepilot/README.md"
 packages = ["kubepilot"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"../skills" = "kubepilot/_skills"
+"../docs/skills" = "kubepilot/_skills"
 
 [tool.ruff]
 line-length = 100

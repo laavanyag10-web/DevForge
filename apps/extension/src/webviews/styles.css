@@ -1,6 +1,4 @@
-@import "tailwindcss";
-
-@theme {
+:root {
   --color-header-bg: #1a1a1a;
   --color-app-bg: #121212;
   --color-card-bg: #1e1e1e;
@@ -12,31 +10,60 @@
   --color-text-main: #ffffff;
 }
 
-@layer base {
-  body {
-    background-color: var(--color-app-bg);
-    color: var(--color-text-main);
-    @apply antialiased select-none;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  }
+body {
+  background-color: var(--color-app-bg);
+  color: var(--color-text-main);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-@layer components {
-  .traycer-card {
-    @apply border border-card-border bg-card-bg p-5 rounded-xl transition-all hover:bg-[#1a1a1a] cursor-pointer;
-  }
-  
-  .traycer-header {
-    @apply flex items-center justify-between px-4 py-3 bg-header-bg border-b border-card-border text-[13px] font-semibold;
-  }
+.traycer-card {
+  border: 1px solid var(--color-card-border);
+  background-color: var(--color-card-bg);
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  transition: all 150ms ease;
+  cursor: pointer;
+}
 
-  .input-bar-v2 {
-    @apply bg-input-container-bg border border-card-border rounded-xl p-3 flex flex-col gap-2;
-  }
+.traycer-card:hover {
+  background-color: #1a1a1a;
+}
 
-  .chip-v2 {
-    @apply px-3 py-1 bg-card-bg border border-card-border rounded-lg text-[11px] text-text-dim hover:text-text-main transition-all;
-  }
+.traycer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-header-bg);
+  border-bottom: 1px solid var(--color-card-border);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input-bar-v2 {
+  background-color: var(--color-input-container-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chip-v2 {
+  padding: 0.25rem 0.75rem;
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 0.5rem;
+  font-size: 11px;
+  color: var(--color-text-dim);
+  transition: all 150ms ease;
+}
+
+.chip-v2:hover {
+  color: var(--color-text-main);
 }
 
 /* Custom Scrollbar */

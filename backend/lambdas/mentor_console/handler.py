@@ -1,41 +1,49 @@
+"""Lambda handler for AI architectural mentor console."""
+
+from __future__ import annotations
+
 import json
-from typing import Dict, Any
+from typing import Any, Dict
+
 from shared.clients.bedrock_client import BedrockClient
 from shared.utils.logger import Logger
 
 logger = Logger(__name__)
-# Initialize Bedrock for AI mentor persona
 bedrock = BedrockClient()
 
+
 def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
-    """
-    Handles AI Mentor interactions.
-    POST /api/mentor/chat
-    """
+    """Handle AI Mentor questions with Bedrock or deterministic architectural guidance."""
     try:
-        body = json.loads(event.get('body', '{}'))
-        user_message = body.get('message')
-        context_data = body.get('context', {})
-        
-        logger.info(f"Mentor chat: {user_message[:30]}...")
-        
-        prompt = f"""
-        You are an expert software architect mentor.
-        Context: {json.dumps(context_data)}
-        User Question: {user_message}
-        
-        Provide a helpful, educational response.
-        """
-        
-        ai_response = bedrock.invoke(prompt)
-        
+        raw_body = event.get("body", event)
+        body = json.loads(raw_body) if isinstance(raw_body, str) else (raw_body or {})
+        user_message = str(body.get("message", "")).strip()
+        context_data = body.get("context", {})
+
+        logger.info(f"Mentor chat: {user_message[:30]}")
+
+        prompt = (
+            "You are an expert software architect mentor.\n"
+            f"Context: {json.dumps(context_data)}\n"
+            f"User Question: {user_message}\n"
+            "Provide a helpful, educational response."
+        )
+        fallback = (
+            f"Architectural guidance for '{user_message or 'your system'}': "
+            "Separate API ingress from data persistence, enforce input validation at layer boundaries, "
+            "and avoid synchronous single points of failure."
+        )
+        ai_response = bedrock.invoke(prompt, fallback=fallback)
+
         return {
-            'statusCode': 200,
-            'body': json.dumps({
-                'response': ai_response,
-                'suggested_actions': ["Review Architecture Patterns", "See Example Implementation"]
-            })
+            "statusCode": 200,
+            "body": json.dumps(
+                {
+                    "response": ai_response,
+                    "suggested_actions": ["Review Architecture Patterns", "Inspect Dependency Graph"],
+                }
+            ),
         }
-    except Exception as e:
-        logger.error(f"Error in mentor console: {e}")
-        return {'statusCode': 500, 'body': json.dumps({'error': str(e)})}
+    except Exception as exc:
+        logger.error(f"Error in mentor console: {exc}")
+        return {"statusCode": 500, "body": json.dumps({"error": str(exc)})}

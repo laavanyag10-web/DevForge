@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: devforge-control-plane
+    runtime: docker
+    rootDir: services/control-plane
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: AI_PROVIDER
+        value: openai
+      - key: ALLOWED_ORIGINS
+        value: "http://localhost:3000,http://localhost:3001,*"
+      - key: INTERNAL_API_KEY
+        generateValue: true

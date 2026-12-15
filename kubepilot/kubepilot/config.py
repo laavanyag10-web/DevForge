@@ -30,9 +30,10 @@ def skills_dir() -> Path:
     env = os.environ.get("KUBEPILOT_SKILLS_DIR")
     if env:
         return Path(env)
-    repo_skills = Path(__file__).resolve().parents[2] / "skills"
-    if repo_skills.is_dir():
-        return repo_skills
+    repo_root = Path(__file__).resolve().parents[2]
+    for candidate in (repo_root / "skills", repo_root / "docs" / "skills"):
+        if candidate.is_dir():
+            return candidate
     # Packaged wheel: skills are force-included alongside the package.
     bundled = Path(__file__).resolve().parent / "_skills"
     if bundled.is_dir():

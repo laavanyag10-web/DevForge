@@ -1,35 +1,30 @@
+"""Lambda handler for AWS monthly architecture cost estimation."""
+
+from __future__ import annotations
+
 import json
-from typing import Dict, Any
+from typing import Any, Dict
+
+from shared.utils.engine_bridge import ensure_analysis_engine_on_path
 from shared.utils.logger import Logger
+
+ensure_analysis_engine_on_path()
+
+from analyzers.cost_analyzer import CostAnalyzer
 
 logger = Logger(__name__)
 
+
 def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
-    """
-    Estimates AWS structure costs.
-    POST /api/cost/estimate
-    """
+    """Estimate monthly AWS infrastructure costs for submitted components."""
     try:
-        body = json.loads(event.get('body', '{}'))
-        components = body.get('components', [])
-        
+        raw_body = event.get("body", event)
+        body = json.loads(raw_body) if isinstance(raw_body, str) else (raw_body or {})
+        components = body.get("components") or body.get("services") or []
         logger.info(f"Estimating cost for {len(components)} components")
-        
-        # Mock cost estimation
-        estimate = {
-            "total_monthly_cost": 1250.50,
-            "breakdown": [
-                {"service": "AWS Lambda", "cost": 150.00},
-                {"service": "Amazon Neptune", "cost": 800.00},
-                {"service": "Amazon Bedrock", "cost": 300.50}
-            ],
-            "currency": "USD"
-        }
-        
-        return {
-            'statusCode': 200,
-            'body': json.dumps(estimate)
-        }
-    except Exception as e:
-        logger.error(f"Error estimating cost: {e}")
-        return {'statusCode': 500, 'body': json.dumps({'error': str(e)})}
+
+        estimate = CostAnalyzer().estimate_architecture_cost(components)
+        return {"statusCode": 200, "body": json.dumps(estimate)}
+    except Exception as exc:
+        logger.error(f"Error estimating cost: {exc}")
+        return {"statusCode": 500, "body": json.dumps({"error": str(exc)})}

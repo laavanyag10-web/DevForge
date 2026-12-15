@@ -20,14 +20,9 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml ./
+COPY app ./app
 RUN pip install --upgrade pip \
- && pip install --target /install \
-    "fastapi>=0.115" "uvicorn[standard]>=0.34" \
-    "pydantic>=2.10" "pydantic-settings>=2.7" \
-    "httpx>=0.28" "boto3>=1.35" \
-    "structlog>=24.4" "orjson>=3.10" \
-    "tenacity>=9.0" "anyio>=4.0" \
-    "python-multipart>=0.0.20"
+ && pip install --target /install .
 
 # ── Runtime ───────────────────────────────────────────────────────────────
 FROM python:3.12-slim AS runtime
@@ -51,6 +46,6 @@ EXPOSE 8000
 
 # App Runner / ECS health check
 HEALTHCHECK --interval=15s --timeout=4s --start-period=10s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)" || exit 1
+    CMD python -c "import os, urllib.request; port = os.environ.get('PORT', '8000'); urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=3)" || exit 1
 
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]
+CMD ["sh", "-c", "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips=*"]

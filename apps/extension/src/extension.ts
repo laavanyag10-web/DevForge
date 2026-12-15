@@ -515,33 +515,25 @@ class DevForgeWebviewProvider implements vscode.WebviewViewProvider {
     }
 
     private _getHtmlForWebview(webview: vscode.Webview) {
-        // Find the script bundle by checking multiple possible relative paths
         const extensionPath = this._extensionUri.fsPath;
-        const isSubfolder = extensionPath.toLowerCase().endsWith('forge');
-        
-        // If we are in the 'forge' folder, our scripts are in 'dist/webviews'
-        // If we are in the root 'devforge' folder, our scripts are in 'forge/dist/webviews'
-        const chosenRelPath = isSubfolder 
-            ? ['dist', 'webviews', `${this._bundleName}.js`]
-            : ['forge', 'dist', 'webviews', `${this._bundleName}.js`];
+        const scriptRelPath = ['dist', 'webviews', `${this._bundleName}.js`];
+        const styleRelPath = ['dist', 'webviews', `${this._bundleName}.css`];
 
-        const scriptUri = webview.asWebviewUri(vscode.Uri.file(path.join(extensionPath, ...chosenRelPath)));
+        const scriptUri = webview.asWebviewUri(vscode.Uri.file(path.join(extensionPath, ...scriptRelPath)));
+        const styleUri = webview.asWebviewUri(vscode.Uri.file(path.join(extensionPath, ...styleRelPath)));
         
         if (outputChannel) {
             outputChannel.appendLine(`[DevForge] Extension Path: ${extensionPath}`);
             outputChannel.appendLine(`[DevForge] Loading script from: ${scriptUri.toString()}`);
         }
         
-        console.log(`[DevForge] Extension Path: ${extensionPath}`);
-        console.log(`[DevForge] Loading Webview script from: ${scriptUri.toString()}`);
-        
-        // Use a more permissive CSP for testing, and add a survival indicator
         return `<!DOCTYPE html>
             <html lang="en">
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https:; img-src ${webview.cspSource} https:; script-src ${webview.cspSource}; style-src ${webview.cspSource} 'unsafe-inline';">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https: http://localhost:* http://127.0.0.1:*; img-src ${webview.cspSource} https:; script-src ${webview.cspSource}; style-src ${webview.cspSource} 'unsafe-inline';">
+                <link rel="stylesheet" href="${styleUri}">
             </head>
             <body style="background-color: #020617; color: white;">
                 <div id="root">
